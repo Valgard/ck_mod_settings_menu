@@ -204,15 +204,16 @@ traps, each verified in-game. Full detail (with the code paths) lives in
   rows and the frame drift apart. The 1.3 placement rules themselves are in
   `../docs/ck/ui-framework.md`.
 - **Never rely on CoreLib's `SaveOnConfigSet` — another mod can switch it off.** General
-  Mod Config Menu sets it to `false` on every `ConfigFile` that exists when it runs, ours
-  included, at three places (`ModConfigMenu.Awake` and `RegisterFile`, already on the
-  title screen, and `ConfigSyncSystem.OnCreate` in every world) — `Awake` and `OnCreate`
-  skip CoreLib's own files, `RegisterFile` does not — so a write that trusts
-  the flag lives in memory only and is gone on the next launch (no error, nothing in the
-  log). Every value write therefore goes through `ConfigStore.Persist`, which calls
-  `ConfigFile.Save()` when the flag is off. The flag is deliberately left as GMCM set
-  it: switching it back on would fight its sync instead of sidestepping it. A new write
-  path (reset, list edit, …) must call `Persist` too.
+  Mod Config Menu sets it to `false` on every `ConfigFile` that exists when one of its
+  passes runs, ours included — `ModConfigMenu.Awake` (with `RegisterFile` inside it),
+  already on the title screen, and `ConfigSyncSystem.OnCreate` again for every new
+  world. All three sites skip files whose path starts with `CoreLib`, except a file
+  `Awake` registers as a combined page — so a write that trusts the flag lives in memory
+  only and is gone on the next launch (no error, nothing in the log). Every value write
+  therefore goes through `ConfigStore.Persist`, which calls `ConfigFile.Save()` when the
+  flag is off. The flag is deliberately left as GMCM set it: switching it back on would
+  fight its sync instead of sidestepping it. A new write path (reset, list edit, …) must
+  call `Persist` too.
 - **The Editor reserializes prefabs on save**, overwriting hand-authored prefab YAML
   (resets background active/z, deletes objects). Per the project rule
   (`feedback_corekeeper_prefab_edits_in_editor` memory), make prefab edits with the
